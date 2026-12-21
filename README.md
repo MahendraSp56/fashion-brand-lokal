@@ -32,10 +32,10 @@ HTML5, CSS (Bootstrap 5.3.9 dan `style.css`), JavaScript, PHP 8 dengan PDO dan s
 
 ## Cara menjalankan (XAMPP)
 
-1. Salin folder `galeri-fashion` ke `C:\xampp\htdocs\`.
+1. Di Command Prompt, jalankan `cd C:\xampp\htdocs`, lalu `git clone https://github.com/MahendraSp56/fashion-brand-lokal.git`. Tanpa git, unduh ZIP dari GitHub dan ekstrak ke `C:\xampp\htdocs\fashion-brand-lokal`.
 2. Nyalakan Apache dan MySQL di XAMPP Control Panel.
 3. Di `http://localhost/phpmyadmin`, buka tab **Import**, pilih `database.sql`, lalu klik **Import**. Database `galeri_fashion` dibuat bersama 8 produk contoh dari 4 brand dan satu akun pengelola.
-4. Buka **`http://localhost/galeri-fashion/`**.
+4. Buka **`http://localhost/fashion-brand-lokal/`**.
 5. Untuk halaman Pengelola, masuk dengan username **admin** dan password **galeri123**.
 6. Jika user atau password MySQL berbeda dari bawaan XAMPP, ubah `includes/koneksi.php`.
 
@@ -108,7 +108,7 @@ Lingkungan uji: PHP 8.3.6 built-in server, MariaDB 10.11, dan Google Chrome head
 ## Struktur folder
 
 ```
-galeri-fashion/
+fashion-brand-lokal/
 ├── index.php               Beranda dengan label gantung
 ├── katalog.php             Kartu produk, filter kategori dan brand
 ├── detail.php              Detail produk dan pilihan ukuran S–XL (POST ke keranjang-aksi.php)
