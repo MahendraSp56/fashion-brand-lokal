@@ -6,6 +6,7 @@ require __DIR__ . "/includes/sesi.php";
 
 $terbaru = $db->query("SELECT * FROM produk ORDER BY dibuat_pada DESC, id DESC LIMIT 4")->fetchAll();
 $unggulan = $terbaru[0] ?? null;
+$warnaProduk = warnaLainUntuk($db, array_column($terbaru, "id"));
 
 // Jumlah produk per kategori untuk kotak kategori.
 $jumlahKategori = array_fill_keys(KATEGORI, 0);
@@ -24,7 +25,7 @@ require __DIR__ . "/includes/header.php";
   <div class="row g-4 g-lg-5 align-items-center">
     <div class="col-lg-7">
       <h1 class="hero-judul">Pakaian, tas, dan aksesori brand lokal, langsung dari pembuatnya.</h1>
-      <p class="hero-teks">Pilih produk, cek ukuran yang tersedia, lalu kirim pesanan. Brand menghubungi kamu lewat WhatsApp untuk pembayaran dan pengiriman.</p>
+      <p class="hero-teks">Pilih produk dan warna, cek ukuran yang tersedia, lalu kirim pesanan. Brand menghubungi kamu lewat WhatsApp untuk pembayaran dan pengiriman.</p>
       <a class="btn btn-nila btn-lg" href="katalog.php">Lihat katalog</a>
     </div>
     <div class="col-lg-5">
@@ -35,6 +36,7 @@ require __DIR__ . "/includes/header.php";
           <span class="label-brand"><?= e($unggulan["brand"]) ?></span>
           <span class="label-nama"><?= e($unggulan["nama"]) ?></span>
           <span class="label-harga"><?= rupiah((int) $unggulan["harga"]) ?></span>
+          <span class="label-warna"><?= e(implode(", ", array_column(daftarWarna($unggulan, $warnaProduk[(int) $unggulan["id"]] ?? []), "nama"))) ?></span>
           <span class="label-ukuran" aria-label="Ukuran tersedia <?= e(teksUkuran($unggulan)) ?>">
             <?php foreach (UKURAN as $u): ?>
               <span<?= ukuranTersedia($unggulan, $u) ? ' class="ada"' : "" ?> aria-hidden="true"><?= $u ?></span>
@@ -42,7 +44,7 @@ require __DIR__ . "/includes/header.php";
           </span>
         </a>
       <?php else: ?>
-        <div class="kosong">Belum ada produk. Pengelola bisa menambahkannya di halaman Pengelola.</div>
+        <div class="kosong">Belum ada produk di galeri. Koleksi baru segera hadir.</div>
       <?php endif; ?>
     </div>
   </div>
@@ -90,8 +92,8 @@ require __DIR__ . "/includes/header.php";
 <section class="container blok">
   <h2 class="blok-judul">Cara memesan</h2>
   <ol class="langkah">
-    <li><strong>Pilih produk dan ukuran.</strong> Hanya ukuran yang tersedia untuk produk itu yang bisa masuk keranjang.</li>
-    <li><strong>Buka keranjang.</strong> Atur jumlah tiap produk, lalu isi nama dan nomor WhatsApp.</li>
+    <li><strong>Pilih warna dan ukuran.</strong> Foto berganti sesuai warna yang dipilih, dan hanya ukuran yang tersedia yang bisa masuk keranjang.</li>
+    <li><strong>Buka keranjang.</strong> Atur jumlah tiap produk, lalu isi nama dan nomor WhatsApp. Jika sudah masuk ke akun, data ini terisi otomatis.</li>
     <li><strong>Tunggu kabar dari brand.</strong> Brand menghubungi kamu lewat WhatsApp untuk pembayaran dan pengiriman.</li>
   </ol>
 </section>

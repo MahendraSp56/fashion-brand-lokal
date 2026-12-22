@@ -1,5 +1,6 @@
 <?php
-// Detail satu produk dan form pilih ukuran. Isian form dikirim ke keranjang-aksi.php dengan metode POST.
+// Detail satu produk dan form pilih warna serta ukuran. Isian form dikirim ke keranjang-aksi.php dengan metode POST.
+// Warna awal bisa dipilih lewat alamat, misalnya detail.php?id=1&warna=2. Tanpa ?warna= yang tampil warna utama.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
 require __DIR__ . "/includes/sesi.php";
@@ -20,7 +21,7 @@ if (!$produk) {
     ?>
     <div class="container">
       <h1 class="halaman-judul">Produk tidak ditemukan</h1>
-      <p>Produk ini mungkin sudah dihapus pengelola.</p>
+      <p>Produk ini mungkin sudah tidak dijual.</p>
       <a class="btn btn-nila" href="katalog.php">Kembali ke katalog</a>
     </div>
     <?php
@@ -28,7 +29,18 @@ if (!$produk) {
     exit;
 }
 
+$pilihanWarna = daftarWarna($produk, warnaLainUntuk($db, [$produk["id"]])[(int) $produk["id"]] ?? []);
+$warnaDipilih = $pilihanWarna[0];
+$idWarnaAlamat = angka($_GET["warna"] ?? "");
+foreach ($pilihanWarna as $w) {
+    if ($w["id"] === $idWarnaAlamat) {
+        $warnaDipilih = $w;
+    }
+}
+
 $harga = (int) $produk["harga"];
+// Ukuran favorit dari halaman Pengaturan langsung terpilih jika tersedia untuk produk ini.
+$ukuranFavorit = pengaturan()["ukuran_favorit"];
 $judul = $produk["nama"];
 require __DIR__ . "/includes/header.php";
 ?>
@@ -43,7 +55,8 @@ require __DIR__ . "/includes/header.php";
 
   <div class="row g-4 g-lg-5">
     <div class="col-md-6 col-lg-5">
-      <img class="detail-foto" src="uploads/<?= e($produk["foto"]) ?>" alt="<?= e($produk["nama"]) ?>" width="640" height="800">
+      <img id="foto-produk" class="detail-foto" src="uploads/<?= e($warnaDipilih["foto"]) ?>"
+           alt="<?= e($produk["nama"] . " warna " . $warnaDipilih["nama"]) ?>" width="640" height="800">
     </div>
 
     <div class="col-md-6 col-lg-7">
@@ -63,14 +76,32 @@ require __DIR__ . "/includes/header.php";
         <input type="hidden" name="id_produk" value="<?= (int) $produk["id"] ?>">
 
         <fieldset class="mb-3">
+          <legend class="form-label">Warna: <span id="nama-warna" class="fw-normal"><?= e($warnaDipilih["nama"]) ?></span></legend>
+          <div class="pilihan-warna">
+            <?php foreach ($pilihanWarna as $w): ?>
+              <input class="btn-check" type="radio" name="id_warna" id="warna-<?= $w["id"] ?>" value="<?= $w["id"] ?>"
+                     data-foto="uploads/<?= e($w["foto"]) ?>" data-nama="<?= e($w["nama"]) ?>"
+                     <?= $w["id"] === $warnaDipilih["id"] ? "checked" : "" ?> required>
+              <label class="warna-chip" for="warna-<?= $w["id"] ?>">
+                <span class="warna-bulat" style="--warna: <?= e($w["kode_hex"]) ?>" aria-hidden="true"></span><?= e($w["nama"]) ?>
+              </label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
           <legend class="form-label">Ukuran <span class="text-secondary fw-normal">(tersedia <?= e(teksUkuran($produk)) ?>)</span></legend>
           <div class="pilih-ukuran">
             <?php foreach (UKURAN as $u): ?>
               <?php $ada = ukuranTersedia($produk, $u); ?>
-              <input class="btn-check" type="radio" name="ukuran" id="ukuran-<?= $u ?>" value="<?= $u ?>" <?= $ada ? "required" : "disabled" ?>>
+              <input class="btn-check" type="radio" name="ukuran" id="ukuran-<?= $u ?>" value="<?= $u ?>"
+                     <?= $ada ? "required" : "disabled" ?><?= $ada && $u === $ukuranFavorit ? " checked" : "" ?>>
               <label class="ukuran-chip" for="ukuran-<?= $u ?>"><?= $u ?></label>
             <?php endforeach; ?>
           </div>
+          <?php if ($ukuranFavorit !== "" && ukuranTersedia($produk, $ukuranFavorit)): ?>
+            <p class="small text-secondary mt-2 mb-0">Ukuran <?= e($ukuranFavorit) ?> terpilih dari ukuran favorit di Pengaturan.</p>
+          <?php endif; ?>
           <?php if ($produk["kategori"] === "Sepatu"): ?>
             <p class="form-text mb-0">Panduan sepatu:
               <?php foreach (UKURAN_SEPATU as $u => $nomor): ?>

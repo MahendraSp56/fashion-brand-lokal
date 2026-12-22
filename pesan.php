@@ -53,18 +53,22 @@ if ($errors) {
         $total += $b["subtotal"]; // aturan utama: subtotal = harga × jumlah, total = jumlah semua subtotal
     }
 
+    // Pesanan dari pembeli yang sedang masuk dicatat dengan id akunnya, supaya muncul di Profil.
+    $akun = pelanggan();
     $db->beginTransaction();
-    $stmt = $db->prepare("INSERT INTO pesanan (nama_pembeli, whatsapp, total) VALUES (?, ?, ?)");
-    $stmt->execute([$nama, $whatsapp, $total]);
+    $stmt = $db->prepare("INSERT INTO pesanan (id_pelanggan, nama_pembeli, whatsapp, total) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$akun ? $akun["id"] : null, $nama, $whatsapp, $total]);
     $idPesanan = (int) $db->lastInsertId();
 
     $stmt = $db->prepare(
-        "INSERT INTO pesanan_item (id_pesanan, id_produk, nama_produk, brand, ukuran, jumlah, harga_satuan, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO pesanan_item (id_pesanan, id_produk, nama_produk, brand, warna, ukuran, jumlah, harga_satuan, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     foreach ($barang as $b) {
         $p = $b["produk"];
-        $stmt->execute([$idPesanan, $p["id"], $p["nama"], $p["brand"], $b["ukuran"], $b["jumlah"], $p["harga"], $b["subtotal"]]);
+        $stmt->execute([
+            $idPesanan, $p["id"], $p["nama"], $p["brand"], $b["warna"]["nama"], $b["ukuran"], $b["jumlah"], $p["harga"], $b["subtotal"],
+        ]);
     }
     $db->commit();
 
@@ -112,7 +116,7 @@ require __DIR__ . "/includes/header.php";
         <tbody>
           <?php foreach ($item as $i): ?>
             <tr class="nota-baris">
-              <td><?= e($i["nama_produk"]) ?><br><span class="small text-secondary"><?= e($i["brand"]) ?>, ukuran <?= e($i["ukuran"]) ?></span></td>
+              <td><?= e($i["nama_produk"]) ?><br><span class="small text-secondary"><?= e($i["brand"]) ?>, warna <?= e($i["warna"]) ?>, ukuran <?= e($i["ukuran"]) ?></span></td>
               <td class="text-end text-nowrap"><?= (int) $i["jumlah"] ?> × <?= rupiah((int) $i["harga_satuan"]) ?></td>
               <td class="text-end text-nowrap"><?= rupiah((int) $i["subtotal"]) ?></td>
             </tr>
@@ -124,7 +128,12 @@ require __DIR__ . "/includes/header.php";
         </tbody>
       </table>
       <p class="small text-secondary">Dicatat <?= e(teksWaktu($pesanan["dibuat_pada"])) ?>, status <?= e($pesanan["status"]) ?>.</p>
-      <a class="btn btn-nila" href="katalog.php">Lihat produk lain</a>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-nila" href="katalog.php">Lihat produk lain</a>
+        <?php if ($pesanan["id_pelanggan"] !== null): ?>
+          <a class="btn btn-outline-dark" href="profil.php#riwayat">Lihat di profil</a>
+        <?php endif; ?>
+      </div>
     <?php endif; ?>
   </div>
 </div>

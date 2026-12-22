@@ -5,7 +5,12 @@ require __DIR__ . "/../includes/fungsi.php";
 require __DIR__ . "/../includes/sesi.php";
 wajibMasuk();
 
-$daftar = $db->query("SELECT * FROM pesanan ORDER BY dibuat_pada DESC, id DESC")->fetchAll();
+// Pesanan dari akun pembeli ikut membawa alamat dari data diri akunnya.
+$daftar = $db->query(
+    "SELECT p.*, c.email, c.alamat, c.kota, c.kode_pos
+     FROM pesanan p LEFT JOIN pelanggan c ON c.id = p.id_pelanggan
+     ORDER BY p.dibuat_pada DESC, p.id DESC"
+)->fetchAll();
 $nilaiTotal = array_sum(array_map("intval", array_column($daftar, "total")));
 
 // Isi pesanan dikelompokkan per nomor pesanan.
@@ -22,7 +27,7 @@ $kode = $_GET["pesan"] ?? "";
 $info = is_string($kode) ? ($pesanInfo[$kode] ?? "") : "";
 
 $judul = "Pesanan masuk";
-$aktif = "pengelola";
+$aktif = "pengaturan";
 $base = "../";
 $subAktif = "pesanan";
 require __DIR__ . "/../includes/header.php";
@@ -61,6 +66,14 @@ require __DIR__ . "/../includes/header.php";
               <td>
                 <?= e($p["nama_pembeli"]) ?><br>
                 <a class="small" href="<?= e(tautanWhatsApp($p["whatsapp"])) ?>" target="_blank" rel="noopener"><?= e($p["whatsapp"]) ?></a>
+                <?php if ($p["email"] !== null): ?>
+                  <div class="small text-secondary">
+                    Akun <?= e($p["email"]) ?>
+                    <?php if ($p["alamat"] !== ""): ?><br><?= e($p["alamat"]) ?><?= $p["kota"] !== "" ? ", " . e($p["kota"]) : "" ?> <?= e($p["kode_pos"]) ?><?php endif; ?>
+                  </div>
+                <?php else: ?>
+                  <div class="small text-secondary">Tanpa akun</div>
+                <?php endif; ?>
               </td>
               <td>
                 <ul class="isi-pesanan">
@@ -71,7 +84,7 @@ require __DIR__ . "/../includes/header.php";
                       <?php else: ?>
                         <?= e($i["nama_produk"]) ?> <span class="text-secondary">(sudah dihapus)</span>
                       <?php endif; ?>
-                      <span class="text-secondary"><?= e($i["brand"]) ?>, ukuran <?= e($i["ukuran"]) ?> × <?= (int) $i["jumlah"] ?></span>
+                      <span class="text-secondary"><?= e($i["brand"]) ?>, warna <?= e($i["warna"]) ?>, ukuran <?= e($i["ukuran"]) ?> × <?= (int) $i["jumlah"] ?></span>
                     </li>
                   <?php endforeach; ?>
                 </ul>

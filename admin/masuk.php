@@ -43,14 +43,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $judul = "Masuk pengelola";
-$aktif = "pengelola";
+$aktif = "pengaturan";
 $base = "../";
 require __DIR__ . "/../includes/header.php";
 ?>
 <div class="container">
   <div class="form-masuk">
     <h1 class="halaman-judul">Masuk pengelola</h1>
-    <p class="text-secondary">Halaman ini khusus penjual. Pembeli cukup memakai Katalog dan Keranjang.</p>
+    <p class="text-secondary">Halaman ini khusus pengelola galeri. Pembeli masuk lewat menu <a href="../masuk.php">Masuk</a>.</p>
 
     <?php if ($info !== ""): ?>
       <div class="alert alert-success" role="status"><?= e($info) ?></div>

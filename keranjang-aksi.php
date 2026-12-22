@@ -1,6 +1,6 @@
 <?php
-// Menambah, mengubah jumlah, atau menghapus produk di keranjang.
-// Hanya menerima POST dari form di halaman detail dan halaman keranjang.
+// Menambah, mengubah jumlah, menghapus produk, atau mengosongkan keranjang.
+// Hanya menerima POST dari form di halaman detail, keranjang, dan pengaturan.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
 require __DIR__ . "/includes/sesi.php";
@@ -25,15 +25,17 @@ $kembali = "keranjang.php";
 if ($aksi === "tambah") {
     // 2. Ambil isian berdasarkan atribut name di form detail.php.
     $idProduk = $_POST["id_produk"] ?? "";
+    $idWarna = $_POST["id_warna"] ?? "";
     $ukuran = $_POST["ukuran"] ?? "";
     $jumlah = $_POST["jumlah"] ?? "";
-    if (!is_string($idProduk) || !is_string($ukuran) || !is_string($jumlah)) {
+    if (!is_string($idProduk) || !is_string($idWarna) || !is_string($ukuran) || !is_string($jumlah)) {
         http_response_code(400);
         exit("Semua isian harus berupa teks.");
     }
 
-    // 3. Periksa isian. Rentang ukuran diambil dari database.
+    // 3. Periksa isian. Pilihan warna dan rentang ukuran diambil dari database.
     $idProduk = angka($idProduk);
+    $idWarna = angka($idWarna);
     $ukuran = trim($ukuran);
     $jumlah = angka($jumlah);
     $produk = false;
@@ -43,10 +45,22 @@ if ($aksi === "tambah") {
         $produk = $stmt->fetch();
     }
 
+    $warna = null;
     if (!$produk) {
         $errors[] = "Produk yang dipilih tidak ditemukan.";
     } else {
         $kembali = "detail.php?id=" . (int) $produk["id"];
+        // Warna harus salah satu warna milik produk ini (warna utama atau warna di tabel warna_produk).
+        foreach (daftarWarna($produk, warnaLainUntuk($db, [$produk["id"]])[(int) $produk["id"]] ?? []) as $w) {
+            if ($w["id"] === $idWarna) {
+                $warna = $w;
+            }
+        }
+        if ($warna === null) {
+            $errors[] = "Warna tidak tersedia untuk produk ini. Pilih salah satu warna di halaman detail.";
+        } else {
+            $kembali .= "&warna=" . $warna["id"];
+        }
         if (!ukuranTersedia($produk, $ukuran)) {
             $errors[] = "Ukuran tidak tersedia. Pilih ukuran " . teksUkuran($produk) . ".";
         }
@@ -56,20 +70,27 @@ if ($aksi === "tambah") {
     }
 
     if (!$errors) {
-        $kunci = $produk["id"] . "-" . $ukuran;
+        $kunci = $produk["id"] . "-" . $warna["id"] . "-" . $ukuran;
         $sudahAda = (int) ($keranjang[$kunci]["jumlah"] ?? 0);
         if ($sudahAda + $jumlah > JUMLAH_MAKS) {
-            $errors[] = "Maksimal " . JUMLAH_MAKS . " per ukuran. Keranjang sudah berisi "
-                . $sudahAda . " " . $produk["nama"] . " ukuran " . $ukuran . ".";
+            $errors[] = "Maksimal " . JUMLAH_MAKS . " per warna dan ukuran. Keranjang sudah berisi "
+                . $sudahAda . " " . $produk["nama"] . " " . $warna["nama"] . " ukuran " . $ukuran . ".";
         } elseif ($sudahAda === 0 && count($keranjang) >= KERANJANG_MAKS_BARIS) {
             $errors[] = "Keranjang paling banyak berisi " . KERANJANG_MAKS_BARIS . " pilihan. Kirim pesanan ini dulu.";
         } else {
-            $keranjang[$kunci] = ["id_produk" => (int) $produk["id"], "ukuran" => $ukuran, "jumlah" => $sudahAda + $jumlah];
+            $keranjang[$kunci] = [
+                "id_produk" => (int) $produk["id"], "id_warna" => $warna["id"],
+                "ukuran" => $ukuran, "jumlah" => $sudahAda + $jumlah,
+            ];
             $_SESSION["keranjang"] = $keranjang;
             header("Location: keranjang.php?pesan=ditambah", true, 303);
             exit;
         }
     }
+} elseif ($aksi === "kosongkan") {
+    unset($_SESSION["keranjang"]);
+    header("Location: pengaturan.php?pesan=dikosongkan", true, 303);
+    exit;
 } elseif ($aksi === "ubah" || $aksi === "hapus") {
     $kunci = $_POST["kunci"] ?? "";
     if (!is_string($kunci)) {

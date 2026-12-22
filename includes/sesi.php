@@ -1,5 +1,5 @@
 <?php
-// Sesi PHP menyimpan dua hal: isi keranjang pembeli dan status masuk pengelola.
+// Sesi PHP menyimpan isi keranjang, akun pembeli yang sedang masuk, dan status masuk pengelola.
 // Cookie sesi tidak bisa dibaca JavaScript (httponly) dan tidak ikut terkirim
 // saat situs lain mengirim form ke web ini (SameSite=Lax).
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -21,6 +21,28 @@ function wajibMasuk(): void
         header("Location: masuk.php", true, 303);
         exit;
     }
+}
+
+// Akun pembeli yang sedang masuk: ["id" => 1, "nama" => "Rani Pratiwi"], atau null.
+function pelanggan(): ?array
+{
+    return $_SESSION["pelanggan"] ?? null;
+}
+
+// Dipanggil di awal halaman Profil. Pembeli yang belum masuk diarahkan ke form masuk.
+function wajibMasukPelanggan(): void
+{
+    if (pelanggan() === null) {
+        header("Location: masuk.php", true, 303);
+        exit;
+    }
+}
+
+// Mencatat pembeli sebagai sudah masuk. ID sesi diganti supaya ID lama tidak bisa dipakai lagi.
+function masukkanPelanggan(int $id, string $nama): void
+{
+    session_regenerate_id(true);
+    $_SESSION["pelanggan"] = ["id" => $id, "nama" => $nama];
 }
 
 // Jumlah barang di keranjang, untuk angka di menu.

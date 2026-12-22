@@ -63,6 +63,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .nav-utama .nav-link { color: var(--gf-redup); font-weight: 500; }
 .nav-utama .nav-link:hover { color: var(--gf-tinta); }
 .nav-utama .nav-link.active { color: var(--gf-tinta); box-shadow: inset 0 -3px 0 var(--gf-nila); }
+/* Ikon roda gigi Pengaturan: di layar lebar hanya ikon, di menu ponsel ikon dan tulisan */
+.nav-gear { display: inline-flex; align-items: center; gap: 8px; }
+.ikon-gear { flex: none; }
+@media (min-width: 768px) {
+  .nav-gear .teks-gear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .angka-keranjang {
   display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 6px; border-radius: 999px;
   background: var(--gf-nila); color: #fff; font-size: .8rem; font-weight: 700; text-align: center;
@@ -103,6 +109,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .label-brand { font-size: .85rem; color: var(--gf-redup); }
 .label-nama { font-family: var(--gf-judul); font-weight: 700; font-size: 1.45rem; line-height: 1.1; }
 .label-harga { font-family: var(--gf-judul); font-weight: 600; font-size: 1.2rem; }
+.label-warna { font-size: .85rem; color: var(--gf-redup); }
 .label-ukuran { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .label-ukuran span {
   padding: 4px 0; text-align: center; border: 1.5px solid var(--gf-garis); border-radius: 6px;
@@ -144,10 +151,36 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 .deret-ukuran .ada { color: #fff; background: var(--gf-tinta); text-decoration: none; }
 
+/* Bulatan warna: di kartu, di keranjang, dan di halaman pengelola */
+.kartu-warna { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; font-size: .82rem; color: var(--gf-redup); }
+.titik-warna { display: inline-flex; }
+.titik-warna span {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--warna);
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #b9bbc4;
+}
+.titik-warna span + span { margin-left: 3px; }
+.warna-bulat {
+  display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--warna); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.warna-kecil { width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+
+/* Pilihan warna di halaman detail */
+.pilihan-warna { display: flex; flex-wrap: wrap; gap: 8px; }
+.warna-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px;
+  border: 1.5px solid var(--gf-garis); border-radius: 999px; background: #fff; font-weight: 500; cursor: pointer; user-select: none;
+}
+.warna-chip:hover { border-color: var(--gf-tinta); }
+.btn-check:checked + .warna-chip { border-color: var(--gf-nila); box-shadow: inset 0 0 0 1.5px var(--gf-nila); color: var(--gf-nila-gelap); font-weight: 600; }
+.btn-check:focus-visible + .warna-chip { outline: 3px solid var(--gf-fokus); outline-offset: 2px; }
+
 /* Status produk */
-.status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 .status-tersedia { background: #ddefe3; color: #1e5e39; }
 .status-preorder { background: #fbe8c8; color: #7a4500; }
+.status-utama { background: #e6e8f4; color: var(--gf-nila-gelap); }
+.status-pesanan { background: #e7ecf4; color: #24406e; }
 
 /* Filter kategori dan brand di katalog */
 .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -168,6 +201,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .form-pesan, .form-produk { background: #fff; border: 1px solid var(--gf-garis); border-radius: 12px; padding: 20px; }
 .form-pesan { margin-top: 1rem; }
 .form-label { font-weight: 600; }
+.form-check-input { background-color: #fff; border-color: #9a9ca6; }
+.form-check-input:checked { background-color: var(--gf-nila); border-color: var(--gf-nila); }
+.form-check-input:focus { border-color: var(--gf-nila); box-shadow: none; }
 legend.form-label { float: none; font-size: 1rem; }
 
 /* Pilihan ukuran S–XL: yang tidak tersedia dicoret dan tidak bisa dipilih */
@@ -245,12 +281,39 @@ legend.form-label { float: none; font-size: 1rem; }
 .pratinjau-foto[hidden] { display: none; }
 .isi-pesanan { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
 .form-masuk { max-width: 440px; margin: 0 auto; }
+.form-akun { max-width: 640px; margin: 0 auto; }
+.ganti-password { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--gf-garis); }
+
+/* Riwayat pesanan di Profil */
+.daftar-riwayat { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.riwayat-pesanan { background: #fff; border: 1px solid var(--gf-garis); border-radius: 12px; padding: 14px 16px; }
+.riwayat-total { font-family: var(--gf-judul); font-weight: 700; font-size: 1.2rem; }
+
+/* Halaman Pengaturan */
+.panel-atur { background: #fff; border: 1px solid var(--gf-garis); border-radius: 12px; padding: 20px; }
+.panel-atur + .panel-atur { margin-top: 1.5rem; }
+.panel-atur .blok-judul { font-size: 1.5rem; }
+.panel-pengelola { background: #f0f1f6; border-style: dashed; }
+.pilih-favorit { max-width: 12rem; }
+
+/* Daftar warna di halaman pengelola */
+.daftar-warna-admin { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.warna-admin {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border: 1px solid var(--gf-garis); border-radius: 12px; padding: 10px 14px;
+}
 
 .kosong { padding: 24px; text-align: center; background: #fff; border: 1px dashed #b9bbc4; border-radius: 12px; }
 
-/* Kaki halaman */
-.kaki { margin-top: 4rem; padding: 28px 0; background: var(--gf-tinta); color: rgba(255, 255, 255, .75); font-size: .9rem; }
-.kaki-merek { margin-bottom: .25rem; font-family: var(--gf-judul); font-weight: 700; font-size: 1.3rem; color: #fff; }
+/* Kaki halaman: alamat, kontak, dan media sosial dari includes/kontak.php */
+.kaki { margin-top: 4rem; padding: 32px 0 20px; background: var(--gf-tinta); color: rgba(255, 255, 255, .78); font-size: .9rem; }
+.kaki-merek { margin-bottom: .25rem; font-family: var(--gf-judul); font-weight: 700; font-size: 1.35rem; color: #fff; }
+.kaki-judul { margin-bottom: .5rem; font-family: var(--gf-judul); font-weight: 600; font-size: 1.05rem; color: #fff; }
+.kaki address { font-style: normal; }
+.kaki-daftar { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.kaki-label { display: block; font-size: .8rem; color: rgba(255, 255, 255, .58); }
+.kaki a { color: #fff; }
+.kaki-bawah { margin: 24px 0 0; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: .82rem; color: rgba(255, 255, 255, .6); }
 
 @media (max-width: 575.98px) {
   .konten { padding-block: 1.5rem; }

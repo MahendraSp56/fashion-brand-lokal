@@ -1,6 +1,7 @@
 <?php
 // Katalog: semua produk dalam bentuk kartu. Filter kategori dan brand dikirim lewat alamat,
 // misalnya katalog.php?kategori=Pakaian&brand=Laras+Rupa. Kedua filter bisa dipakai bersamaan.
+// Urutan dan pilihan menyembunyikan Pre-order diambil dari halaman Pengaturan.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
 require __DIR__ . "/includes/sesi.php";
@@ -17,6 +18,9 @@ if (!is_string($brand) || !in_array($brand, $daftarBrand, true)) {
     $brand = "";
 }
 
+$atur = pengaturan();
+[$teksUrutan, $sqlUrutan] = URUTAN_KATALOG[$atur["urutan"]];
+
 $syarat = [];
 $nilai = [];
 if ($kategori !== "") {
@@ -27,10 +31,14 @@ if ($brand !== "") {
     $syarat[] = "brand = ?";
     $nilai[] = $brand;
 }
-$sql = "SELECT * FROM produk" . ($syarat ? " WHERE " . implode(" AND ", $syarat) : "") . " ORDER BY dibuat_pada DESC, id DESC";
+if ($atur["sembunyikan_po"]) {
+    $syarat[] = "status <> 'Pre-order'";
+}
+$sql = "SELECT * FROM produk" . ($syarat ? " WHERE " . implode(" AND ", $syarat) : "") . " ORDER BY " . $sqlUrutan;
 $stmt = $db->prepare($sql);
 $stmt->execute($nilai);
 $daftar = $stmt->fetchAll();
+$warnaProduk = warnaLainUntuk($db, array_column($daftar, "id"));
 
 // Alamat filter yang mempertahankan filter lainnya.
 function alamatFilter(string $kategori, string $brand): string
@@ -53,7 +61,10 @@ require __DIR__ . "/includes/header.php";
 ?>
 <div class="container">
   <h1 class="halaman-judul">Katalog</h1>
-  <p class="text-secondary"><?= e($keterangan) ?>.</p>
+  <p class="text-secondary">
+    <?= e($keterangan) ?>. Urutan: <?= e($teksUrutan) ?><?= $atur["sembunyikan_po"] ? ", Pre-order disembunyikan" : "" ?>.
+    <a href="pengaturan.php#katalog">Ubah di Pengaturan</a>
+  </p>
 
   <nav class="filter mb-2" aria-label="Filter kategori">
     <span class="filter-label">Kategori</span>
@@ -76,7 +87,7 @@ require __DIR__ . "/includes/header.php";
 
   <?php if (!$daftar): ?>
     <div class="kosong">
-      <p class="mb-2">Belum ada produk untuk pilihan ini.</p>
+      <p class="mb-2">Belum ada produk untuk pilihan ini<?= $atur["sembunyikan_po"] ? " (produk Pre-order sedang disembunyikan)" : "" ?>.</p>
       <a href="katalog.php">Lihat semua produk</a>
     </div>
   <?php else: ?>

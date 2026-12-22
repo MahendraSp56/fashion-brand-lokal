@@ -11,7 +11,15 @@ $total = array_sum(array_column($barang, "subtotal"));
 $adaMasalah = array_filter(array_column($barang, "masalah")) !== [];
 
 // Nama dan nomor yang pernah diketik tetap muncul jika pesanan sempat ditolak.
-$pemesan = $_SESSION["pemesan"] ?? ["nama" => "", "whatsapp" => ""];
+// Pembeli yang sudah masuk mendapat isian awal dari data diri di akunnya.
+$akun = pelanggan();
+$pemesan = $_SESSION["pemesan"] ?? null;
+if ($pemesan === null && $akun) {
+    $stmt = $db->prepare("SELECT nama, whatsapp FROM pelanggan WHERE id = ?");
+    $stmt->execute([$akun["id"]]);
+    $pemesan = $stmt->fetch() ?: null;
+}
+$pemesan = $pemesan ?? ["nama" => "", "whatsapp" => ""];
 
 $pesanInfo = [
     "ditambah" => "Produk masuk keranjang.",
@@ -43,18 +51,20 @@ require __DIR__ . "/includes/header.php";
       <div class="col-lg-7">
         <ul class="daftar-keranjang">
           <?php foreach ($barang as $b): ?>
-            <?php $p = $b["produk"]; $idBaris = "jumlah-" . e($b["kunci"]); ?>
+            <?php $p = $b["produk"]; $w = $b["warna"]; $idBaris = "jumlah-" . e($b["kunci"]); ?>
             <li class="baris-keranjang">
               <?php if ($p): ?>
-                <img class="thumb-keranjang" src="uploads/<?= e($p["foto"]) ?>" alt="" width="72" height="90">
+                <img class="thumb-keranjang" src="uploads/<?= e($w ? $w["foto"] : $p["foto"]) ?>" alt="" width="72" height="90">
               <?php else: ?>
                 <span class="thumb-keranjang thumb-kosong" aria-hidden="true"></span>
               <?php endif; ?>
               <div class="baris-info">
                 <?php if ($p): ?>
                   <p class="kartu-brand"><?= e($p["brand"]) ?></p>
-                  <p class="baris-nama"><a href="detail.php?id=<?= (int) $p["id"] ?>"><?= e($p["nama"]) ?></a></p>
-                  <p class="baris-rinci">Ukuran <?= e($b["ukuran"]) ?>, <?= rupiah((int) $p["harga"]) ?> per barang</p>
+                  <p class="baris-nama"><a href="detail.php?id=<?= (int) $p["id"] ?><?= $w ? "&amp;warna=" . $w["id"] : "" ?>"><?= e($p["nama"]) ?></a></p>
+                  <p class="baris-rinci">
+                    <?php if ($w): ?><span class="warna-bulat warna-kecil" style="--warna: <?= e($w["kode_hex"]) ?>" aria-hidden="true"></span>Warna <?= e($w["nama"]) ?>, <?php endif; ?>ukuran <?= e($b["ukuran"]) ?>, <?= rupiah((int) $p["harga"]) ?> per barang
+                  </p>
                 <?php else: ?>
                   <p class="baris-nama">Produk sudah tidak dijual</p>
                 <?php endif; ?>
@@ -67,7 +77,7 @@ require __DIR__ . "/includes/header.php";
                   <form class="d-flex gap-2" action="keranjang-aksi.php" method="post">
                     <input type="hidden" name="aksi" value="ubah">
                     <input type="hidden" name="kunci" value="<?= e($b["kunci"]) ?>">
-                    <label class="visually-hidden" for="<?= $idBaris ?>">Jumlah <?= e($p["nama"]) ?> ukuran <?= e($b["ukuran"]) ?></label>
+                    <label class="visually-hidden" for="<?= $idBaris ?>">Jumlah <?= e($p["nama"]) ?><?= $w ? " warna " . e($w["nama"]) : "" ?> ukuran <?= e($b["ukuran"]) ?></label>
                     <input class="form-control form-control-sm input-jumlah" id="<?= $idBaris ?>" name="jumlah" type="number"
                            min="1" max="<?= JUMLAH_MAKS ?>" value="<?= (int) $b["jumlah"] ?>" required>
                     <button class="btn btn-sm btn-outline-dark" type="submit">Ubah</button>
@@ -89,6 +99,11 @@ require __DIR__ . "/includes/header.php";
       <div class="col-lg-5">
         <form class="form-pesan mt-0" action="pesan.php" method="post">
           <h2 class="blok-judul">Data pemesan</h2>
+          <?php if ($akun): ?>
+            <p class="small text-secondary">Masuk sebagai <?= e($akun["nama"]) ?>. Pesanan ini akan tercatat di <a href="profil.php">profil</a> kamu.</p>
+          <?php else: ?>
+            <p class="small text-secondary"><a href="masuk.php?lanjut=keranjang">Masuk</a> atau <a href="daftar.php">buat akun</a> agar data terisi otomatis dan pesanan tercatat di profil. Tanpa akun juga bisa.</p>
+          <?php endif; ?>
           <div class="mb-3">
             <label class="form-label" for="nama">Nama pemesan</label>
             <input class="form-control" id="nama" name="nama" type="text" maxlength="60" required autocomplete="name"
