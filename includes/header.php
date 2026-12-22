@@ -25,7 +25,8 @@ $tautanAkun = $akunMasuk ? ["Profil", "profil.php"] : ["Masuk", "masuk.php"];
   <title><?= e($judul) ?> | Galeri Fashion Lokal</title>
   <link rel="icon" href="<?= $base ?>assets/img/ikon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= $base ?>assets/css/bootstrap.min.css">
-  <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
+  <?php // ?v= ikut berubah setiap kali style.css diganti, jadi browser tidak memakai salinan lama dari cache. ?>
+  <link rel="stylesheet" href="<?= $base ?>assets/css/style.css?v=<?= filemtime(__DIR__ . "/../assets/css/style.css") ?>">
 </head>
 <body>
 <a class="lewati" href="#konten">Lewati ke konten</a>
