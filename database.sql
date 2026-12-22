@@ -148,7 +148,7 @@ INSERT INTO warna_produk (id_produk, nama, kode_hex, foto) VALUES
 ((SELECT id FROM produk WHERE nama = 'Tote Bag Kanvas'),    'Hijau Army',    '#4B5320', 'tote-bag-kanvas-hijau-army.jpg'),
 ((SELECT id FROM produk WHERE nama = 'Tote Bag Kanvas'),    'Biru Navy',     '#2E3B55', 'tote-bag-kanvas-biru-navy.jpg'),
 ((SELECT id FROM produk WHERE nama = 'Tas Anyam Rotan'),    'Cokelat Tua',   '#4A3226', 'tas-anyam-rotan-cokelat-tua.jpg'),
-((SELECT id FROM produk WHERE nama = 'Tas Anyam Rotan'),    'Hitam',         '#262626', 'tas-anyam-rotan-hitam.jpg'),
+((SELECT id FROM produk WHERE nama = 'Tas Anyam Rotan'),    'Cokelat Madu',  '#9C6E45', 'tas-anyam-rotan-cokelat-madu.jpg'),
 ((SELECT id FROM produk WHERE nama = 'Topi Fedora Jerami'), 'Hitam',         '#262626', 'topi-fedora-jerami-hitam.jpg'),
 ((SELECT id FROM produk WHERE nama = 'Topi Fedora Jerami'), 'Cokelat',       '#7A5236', 'topi-fedora-jerami-cokelat.jpg'),
 ((SELECT id FROM produk WHERE nama = 'Syal Rajut'),         'Abu Tua',       '#5E6166', 'syal-rajut-abu-tua.jpg'),
