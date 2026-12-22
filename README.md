@@ -1,6 +1,6 @@
 # Galeri Fashion Lokal
 
-Topik alternatif proyek akhir Pemrograman Web Dasar (A12.76305). Web ini galeri jual beli produk brand lokal: pakaian, sepatu, tas, dan aksesori. Pembeli menyaring produk per kategori dan brand, memasukkan beberapa produk ke keranjang, lalu mengirim satu pesanan. PHP menolak ukuran yang tidak tersedia, misalnya XL untuk produk yang hanya ada S–L, dan menghitung total dari harga di database. Pengelola masuk dengan username dan password untuk menambah, mengubah, dan menghapus produk.
+Web ini galeri jual beli produk brand lokal: pakaian, sepatu, tas, dan aksesori. Pembeli menyaring produk per kategori dan brand, memasukkan beberapa produk ke keranjang, lalu mengirim satu pesanan. PHP menolak ukuran yang tidak tersedia, misalnya XL untuk produk yang hanya ada S–L, dan menghitung total dari harga di database. Pengelola masuk dengan username dan password untuk menambah, mengubah, dan menghapus produk.
 
 Versi 22 Desember 2026 menambahkan pilihan warna dengan foto per warna (setiap foto berisi satu barang), akun pembeli berisi data diri, halaman Pengaturan berikon roda gigi (pintu masuk Pengelola sekarang ada di sini), dan kaki halaman berisi alamat, kontak, serta media sosial. Sneakers Kanvas Hitam kini bernama Sneakers Kanvas karena punya beberapa warna, dan Topi Jerami Pita berganti nama menjadi Topi Fedora Jerami agar sesuai fotonya.
 
@@ -99,7 +99,7 @@ Status lain: **422** jika ada aturan yang dilanggar, **400** jika isian bukan te
 
 ## Hasil uji
 
-Lingkungan uji: PHP 8.3.6 built-in server, MariaDB 10.11, dan Google Chrome headless (Linux), 22 Desember 2026. Semua 32 uji antarmuka, 25 uji fitur baru, dan 7 uji permintaan langsung lolos. Versi ini belum dijalankan di XAMPP laptop, jadi impor ulang `database.sql` sebelum mencoba.
+Lingkungan uji: PHP 8.3.6 built-in server, MariaDB 10.11, dan Google Chrome headless (Linux), 22 Desember 2026. Semua 32 uji antarmuka, 25 uji fitur baru, dan 7 uji permintaan langsung lolos. Versi ini juga sudah berjalan di XAMPP laptop. Impor ulang `database.sql` sebelum mencoba supaya data contoh bersih.
 
 | ID | Masukan atau tindakan | Harapan | Hasil aktual | Status |
 |---|---|---|---|---|
